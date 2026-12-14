@@ -19,14 +19,19 @@ pipeline {
       steps {
         withSonarQubeEnv('SonarQube-Server') {
           sh '''
+            SCANNER_BIN=""
             if command -v sonar-scanner >/dev/null 2>&1; then
-              sonar-scanner -Dsonar.javascript.exclusions="**/*"
+              SCANNER_BIN="sonar-scanner"
             elif [ -x /opt/sonar-scanner/bin/sonar-scanner ]; then
-              /opt/sonar-scanner/bin/sonar-scanner -Dsonar.javascript.exclusions="**/*"
+              SCANNER_BIN="/opt/sonar-scanner/bin/sonar-scanner"
             else
               echo "sonar-scanner CLI not installed on Jenkins agent"
               exit 1
             fi
+
+            "$SCANNER_BIN" \
+              -Dsonar.scanner.skipNodeProvisioning=true \
+              -Dsonar.javascript.exclusions="**/*"
           '''
         }
       }
