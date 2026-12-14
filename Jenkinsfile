@@ -8,10 +8,6 @@ pipeline {
     DOCKER_HOST_IP = '172.31.45.2'
   }
 
-  tools {
-    'SonarScanner' 'SonarScanner'
-  }
-
   stages {
     stage('Checkout') {
       steps {
@@ -23,11 +19,13 @@ pipeline {
       steps {
         withSonarQubeEnv('SonarQube-Server') {
           sh '''
-            scanner_home="${SONARSCANNER:-}"
-            if [ -n "$scanner_home" ] && [ -x "$scanner_home/bin/sonar-scanner" ]; then
-              "$scanner_home/bin/sonar-scanner"
-            else
+            if command -v sonar-scanner >/dev/null 2>&1; then
               sonar-scanner
+            elif [ -x /opt/sonar-scanner/bin/sonar-scanner ]; then
+              /opt/sonar-scanner/bin/sonar-scanner
+            else
+              echo "sonar-scanner CLI not installed on Jenkins agent"
+              exit 1
             fi
           '''
         }
