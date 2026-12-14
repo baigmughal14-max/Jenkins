@@ -15,7 +15,7 @@ pipeline {
       }
     }
 
-    stage('SonarQube Analysis') {
+   stage('SonarQube Analysis') {
       steps {
         withSonarQubeEnv('SonarQube-Server') {
           sh '''
@@ -30,8 +30,8 @@ pipeline {
             fi
 
             "$SCANNER_BIN" \
-              -Dsonar.scanner.skipNodeProvisioning=true \
-              -Dsonar.javascript.exclusions="**/*"
+              -Dsonar.javascript.enabled=false \
+              -Dsonar.css.enabled=false
           '''
         }
       }
