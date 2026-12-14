@@ -3,10 +3,427 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CI/CD Sample Website</title>
+  <title>Apex Telemetry — Racecars Info &amp; Specs</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2436;
+      --text: #f3f6fb;
+      --muted: #9aa7bd;
+      --accent: #ff3b30;
+      --accent-2: #00d1ff;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(255, 59, 48, 0.14), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(0, 209, 255, 0.1), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 1.05rem;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 68ch;
+      font-size: 1rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .car-class {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-2);
+    }
+
+    .top-speed {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-top: 0.35rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+    }
+
+    .spec-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .spec-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
-  <h1>Deployed via Jenkins + SonarQube + Docker</h1>
-  <p>Running from my existing Jenkins repository.</p>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Apex Telemetry</span>
+      </div>
+      <div class="badge">CI/CD Deployed • Nginx Container</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="hero-tag">Motorsport Engineering Index</span>
+      <h1>Racecars Info, Powertrain &amp; Aerodynamics</h1>
+      <p>
+        Compare core technical profiles across open-wheel, endurance prototype, and GT racing machinery.
+        Filter by category to inspect power-to-weight traits, aero focus, and track roles.
+      </p>
+    </section>
+
+    <div class="filters" role="group" aria-label="Filter racecars by class">
+      <button class="filter-btn active" data-filter="all">All Classes</button>
+      <button class="filter-btn" data-filter="open-wheel">Open-Wheel</button>
+      <button class="filter-btn" data-filter="prototype">Endurance Prototype</button>
+      <button class="filter-btn" data-filter="gt">GT Racing</button>
+    </div>
+
+    <section class="grid" id="carGrid">
+      <article class="card" data-category="open-wheel">
+        <div>
+          <div class="card-top">
+            <span class="car-class">Open-Wheel</span>
+            <span class="top-speed">~350+ km/h</span>
+          </div>
+          <h2>Formula Grand Prix</h2>
+          <p>
+            Ultra-light carbon monocoque with high-downforce ground-effect floors, hybrid power units,
+            and razor-sharp cornering speeds on technical circuits.
+          </p>
+        </div>
+        <div class="specs">
+          <div>
+            <div class="spec-label">Output</div>
+            <div class="spec-value">~1,000 HP</div>
+          </div>
+          <div>
+            <div class="spec-label">Min Weight</div>
+            <div class="spec-value">~798 kg</div>
+          </div>
+          <div>
+            <div class="spec-label">Drivetrain</div>
+            <div class="spec-value">RWD Hybrid</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="prototype">
+        <div>
+          <div class="card-top">
+            <span class="car-class">Endurance Prototype</span>
+            <span class="top-speed">~340 km/h</span>
+          </div>
+          <h2>Le Mans Hypercar (LMH)</h2>
+          <p>
+            Purpose-built closed-cockpit endurance racers engineered for 6-to-24-hour stints,
+            consistent tire life, and efficient straight-line speed on long straights.
+          </p>
+        </div>
+        <div class="specs">
+          <div>
+            <div class="spec-label">Output</div>
+            <div class="spec-value">~670 HP</div>
+          </div>
+          <div>
+            <div class="spec-label">Min Weight</div>
+            <div class="spec-value">~1,030 kg</div>
+          </div>
+          <div>
+            <div class="spec-label">Drivetrain</div>
+            <div class="spec-value">AWD / RWD</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-category="gt">
+        <div>
+          <div class="card-top">
+            <span class="car-class">GT Racing</span>
+            <span class="top-speed">~295 km/h</span>
+          </div>
+          <h2>GT3 Endurance Spec</h2>
+          <p>
+            Production-derived chassis upgraded with roll cages, race ABS, traction control, and
+            splitters for close door-to-door sprint and endurance competition.
+          </p>
+        </div>
+        <div class="specs">
+          <div>
+            <div class="spec-label">Output</div>
+            <div class="spec-value">~550 HP</div>
+          </div>
+          <div>
+            <div class="spec-label">Weight</div>
+            <div class="spec-value">~1,280 kg</div>
+          </div>
+          <div>
+            <div class="spec-label">Drivetrain</div>
+            <div class="spec-value">FR / MR</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Cockpit</th>
+            <th>Primary Strength</th>
+            <th>Typical Stint Focus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Open-Wheel</strong></td>
+            <td>Open</td>
+            <td>Peak cornering grip &amp; braking</td>
+            <td>Qualifying pace &amp; sprint races</td>
+          </tr>
+          <tr>
+            <td><strong>Endurance Prototype</strong></td>
+            <td>Closed</td>
+            <td>High-speed stability &amp; energy efficiency</td>
+            <td>Multi-hour endurance stints</td>
+          </tr>
+          <tr>
+            <td><strong>GT Racing</strong></td>
+            <td>Closed</td>
+            <td>Wheel-to-wheel durability &amp; balance</td>
+            <td>Sprint &amp; endurance customer racing</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Apex Telemetry Reference Page • Ready for automated Docker Nginx deployment
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        cards.forEach((card) => {
+          const matches = filter === 'all' || card.dataset.category === filter;
+          card.classList.toggle('hidden', !matches);
+        });
+      });
+    });
+  </script>
 </body>
 </html>
